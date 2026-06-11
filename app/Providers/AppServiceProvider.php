@@ -20,28 +20,34 @@ use App\Events\ArticlePublished;
 use App\Listeners\SendArticleNotifications;
 use Illuminate\Auth\Events\Registered;
 use App\Listeners\SendWelcomeNotification;
+use App\Models\Comment;
+use App\Observers\CommentObserver;
+use App\Events\NewCommentAdded;
+use App\Listeners\SendCommentNotification;
+
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
      */
     public function register(): void
-{
-    //Fallback / Global default binding for Listeners or any class outside Controllers
-    $this->app->bind(NotificationServiceInterface::class, EmailNotificationService::class);
+    {
+        //Fallback / Global default binding for Listeners or any class outside Controllers
+        $this->app->bind(NotificationServiceInterface::class, EmailNotificationService::class);
 
-    //Default binding for the Repository
-    $this->app->bind(ArticleRepositoryInterface::class, EloquentArticleRepository::class);
+        //Default binding for the Repository
+        $this->app->bind(ArticleRepositoryInterface::class, EloquentArticleRepository::class);
 
-    //Contextual Bindings for specific Controllers
-    $this->app->when(AdminDashboardController::class)
-        ->needs(NotificationServiceInterface::class)
-        ->give(DatabaseNotificationService::class);
+        //Contextual Bindings for specific Controllers
+        $this->app->when(AdminDashboardController::class)
+            ->needs(NotificationServiceInterface::class)
+            ->give(DatabaseNotificationService::class);
 
-    $this->app->when(WriterArticleController::class)
-        ->needs(NotificationServiceInterface::class)
-        ->give(EmailNotificationService::class);
-}
+        $this->app->when(WriterArticleController::class)
+            ->needs(NotificationServiceInterface::class)
+            ->give(EmailNotificationService::class);
+    }
 
     /**
      * Bootstrap any application services.
@@ -63,5 +69,11 @@ class AppServiceProvider extends ServiceProvider
                 ], 429);
             });
         });
+    // Register Comment Observer and its event listener
+        Comment::observe(CommentObserver::class);
+        Event::listen(
+            NewCommentAdded::class,
+            SendCommentNotification::class
+        );
     }
 }
