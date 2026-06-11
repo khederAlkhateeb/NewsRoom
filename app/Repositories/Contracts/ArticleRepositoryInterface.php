@@ -26,4 +26,18 @@ interface ArticleRepositoryInterface
      * * @return array
      */
     public function getDashboardStats(): array;
+
+    /**
+     * Find an article by its ID.
+     * * @param int $id
+     * @return Article|null
+     */
+    public function findById(int $id): ?Article;
+
+    /**
+     * Delete an existing article.
+     * * @param Article $article
+     * * @return bool
+     */
+    public function delete(Article $article): bool;
 }

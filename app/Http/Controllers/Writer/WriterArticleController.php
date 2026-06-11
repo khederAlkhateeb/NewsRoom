@@ -8,7 +8,7 @@ use App\Services\Contracts\NotificationServiceInterface;
 use Illuminate\Http\JsonResponse;
 use App\Http\Requests\StoreArticleRequest;
 // Inject V1 Resource to standardize the output
-use App\Http\Resources\Api\V1\ArticleResource; 
+use App\Http\Resources\Api\V1\ArticleResource;
 
 class WriterArticleController extends Controller
 {
@@ -44,7 +44,7 @@ class WriterArticleController extends Controller
         // If the execution reaches here, it means both Authorization and Validation passed!
         // The data is already sanitized (trimmed and formatted) inside the Form Request
         $validatedData = $request->validated();
-        
+
         // Add the authenticated user ID automatically as the writer
         $validatedData['user_id'] = auth()->id();
 
@@ -61,5 +61,24 @@ class WriterArticleController extends Controller
             'message' => 'Article validated and created successfully.',
             'data' => $article->load('tags')
         ], 201);
+    }
+
+    public function delete($id): JsonResponse
+    {
+        $article = $this->articleRepo->findById((int) $id);
+
+        if (!$article) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Article not found.'
+            ], 404);
+        }
+
+        $this->articleRepo->delete($article);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Article deleted successfully.'
+        ]);
     }
 }

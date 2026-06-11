@@ -3,26 +3,32 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Http\Controllers\Controller;
-use App\Models\Article;
 use App\Http\Resources\Api\V2\ArticleResource;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Services\ArticleService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
-    /**
-     * Display a listing of published articles for V2 with extended payload.
-     * * @return AnonymousResourceCollection
-     */
-    public function index(): AnonymousResourceCollection
-    {
-        // Eager load writer, tags and append comments count specifically for V2 consumers
-        $articles = Article::where('status', 'published')
-            ->with(['writer', 'tags'])
-            ->withCount('comments')
-            ->latest('published_at')
-            ->get();
+    protected $articleService;
 
-        // Wrap the dynamic eloquent models inside the structured V2 Resource
-        return ArticleResource::collection($articles);
+    public function __construct(ArticleService $articleService)
+    {
+        $this->articleService = $articleService;
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $articles = $this->articleService->getPublishedArticles(10);
+
+        return response()->json([
+            'data' => ArticleResource::collection($articles->items()),
+            'meta' => [
+                'current_page' => $articles->currentPage(),
+                'last_page' => $articles->lastPage(),
+                'per_page' => $articles->perPage(),
+                'total' => $articles->total(),
+            ],
+        ], 200);
     }
 }

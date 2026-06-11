@@ -102,4 +102,14 @@ class EloquentArticleRepository implements ArticleRepositoryInterface
     {
         return Article::create($data);
     }
+
+    public function findById(int $id): ?Article
+    {
+        return Article::find($id);
+    }
+
+    public function delete(Article $article): bool
+    {
+        return $article->delete();
+    }
 }

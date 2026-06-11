@@ -18,6 +18,7 @@ return new class extends Migration
             $table->text('content');
             $table->enum('status', ['draft', 'published', 'archived'])->default('draft')->index();
             $table->timestamp('published_at')->nullable()->index(); 
+            $table->softDeletes();
             $table->timestamps();
 
             $table->index(['user_id', 'status']);
